@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>預約安裝</title>
+<style>
+  :root { --line:#E2E2E2; --ink:#1A1A1A; --sub:#8A8A8A; --err:#C53030; --ok:#10B981; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    margin:0; padding:24px 20px 48px; background:#fff; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Helvetica Neue",sans-serif;
+    font-size:17px; line-height:1.55;
+  }
+  .kicker { font-size:11px; letter-spacing:.16em; color:var(--sub); font-weight:700; }
+  h1 { font-size:24px; margin:4px 0 0; font-weight:700; letter-spacing:-.01em; }
+  hr { border:0; border-top:1px solid var(--ink); margin:14px 0 0; }
+  .hair { border-top:1px solid var(--line); margin:24px 0; }
+
+  .store {
+    margin-top:20px; padding:16px; border:2px solid var(--ok);
+    border-radius:8px; background:#ECFDF5;
+  }
+  .store .lbl { font-size:12px; color:#047857; font-weight:700; }
+  .store .name { font-size:26px; color:#065F46; font-weight:700; margin-top:2px; }
+
+  .spec { font-size:17px; font-weight:700; line-height:1.45; margin-top:20px; }
+  .srow { display:flex; justify-content:space-between; margin-top:10px; font-size:15px; }
+  .srow span:first-child { color:var(--sub); }
+  .srow span:last-child { font-weight:700; }
+  .total { display:flex; justify-content:space-between; align-items:baseline; margin-top:16px;
+           padding-top:14px; border-top:1px solid var(--line); }
+  .total .lbl { font-size:15px; font-weight:700; }
+  .total .val { font-size:28px; font-weight:700; color:#E53E3E; letter-spacing:-.02em; }
+  .nostock {
+    margin-top:18px; padding:14px; border:2px solid #F59E0B; border-radius:8px;
+    background:#FFFBEB; color:#B45309; font-weight:700; font-size:17px; white-space:pre-line;
+  }
+
+  label { display:block; margin-top:22px; font-size:13px; color:var(--sub); font-weight:700; letter-spacing:.03em; }
+  .req::after { content:" ＊"; color:var(--err); }
+  input, select {
+    width:100%; margin-top:6px; padding:11px 0; font-size:17px; color:var(--ink);
+    border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent;
+    font-family:inherit; appearance:none;
+  }
+  input:focus, select:focus { outline:none; border-bottom-color:var(--ink); }
+  .hint { font-size:12px; color:var(--sub); margin-top:6px; }
+  .err { font-size:13px; color:var(--err); margin-top:6px; display:none; font-weight:700; }
+
+  button {
+    width:100%; margin-top:34px; padding:16px; font-size:18px; font-weight:700;
+    color:#fff; background:#2B6CB0; border:0; border-radius:8px; font-family:inherit;
+  }
+  button:disabled { background:#C9C9C9; }
+  .foot { font-size:12px; color:var(--sub); text-align:center; margin-top:16px; line-height:1.7; }
+  #loading { padding:70px 0; text-align:center; color:var(--sub); font-size:15px; }
+  #done { display:none; padding:80px 0; text-align:center; }
+  #done .mark { font-size:46px; color:var(--ok); }
+  #done p { font-size:18px; font-weight:700; margin-top:12px; }
+  #form { display:none; }
+</style>
+</head>
+<body>
+
+<div id="loading">載入中…</div>
+
+<div id="form">
+  <div class="kicker">RESERVATION</div>
+  <h1>預約安裝</h1>
+  <hr>
+
+  <div class="store">
+    <div class="lbl">您選擇的安裝門市</div>
+    <div class="name" id="sStore"></div>
+  </div>
+
+  <div class="spec" id="sSpec"></div>
+  <div class="srow"><span>產地 / 年份</span><span id="sOrigin"></span></div>
+  <div class="srow"><span>安裝條數</span><span id="sQty"></span></div>
+  <div class="total"><span class="lbl">總計（現金完工價）</span><span class="val" id="sTotal"></span></div>
+  <div class="nostock" id="sNoStock" style="display:none"></div>
+
+  <div class="hair"></div>
+
+  <label class="req" for="name">駕駛貴姓</label>
+  <input id="name" type="text" placeholder="例：彭先生" maxlength="20">
+
+  <label class="req" for="phone">手機號碼</label>
+  <input id="phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxx" maxlength="10">
+  <div class="err" id="ePhone">請輸入正確的手機號碼（09 開頭共 10 碼）</div>
+
+  <label class="req" for="plate">車牌號碼</label>
+  <input id="plate" type="text" placeholder="例：ABC-1234" maxlength="12">
+
+  <label class="req" for="car">車款及年份</label>
+  <input id="car" type="text" placeholder="例：Toyota RAV4 2021" maxlength="40">
+
+  <label class="req" for="date">希望安裝日期</label>
+  <input id="date" type="date">
+
+  <label class="req" for="slot">希望時段</label>
+  <select id="slot">
+    <option value="">請選擇</option>
+    <option value="上午 09:00-12:00">上午 09:00-12:00</option>
+    <option value="下午 12:00-17:00">下午 12:00-17:00</option>
+    <option value="傍晚 17:00-20:00">傍晚 17:00-20:00</option>
+  </select>
+  <div class="hint">實際時間由專人與您電話確認</div>
+
+  <div class="err" id="eAll">請確認必填欄位都已填寫</div>
+
+  <button id="submit">送出預約</button>
+  <div class="foot">送出後專人將與您聯繫確認<br>確認訊息會發送至此 LINE 帳號</div>
+</div>
+
+<div id="done">
+  <div class="mark">✓</div>
+  <p>預約已送出</p>
+  <div class="foot">確認訊息已發送至您的 LINE<br>視窗將自動關閉</div>
+</div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+  // ====== 需要填的兩個值 ======
+  var LIFF_ID = '2013202603-StPAA94X';
+  var WEB_APP_URL = '請貼上你的 Apps Script /exec 網址';
+  // ===========================
+
+  var P = {}, USER = null;
+
+  (function () {
+    var q = location.search.replace(/^\?/, '').split('&');
+    for (var i = 0; i < q.length; i++) {
+      if (!q[i]) continue;
+      var kv = q[i].split('=');
+      P[kv[0]] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+    }
+  })();
+
+  function money(n) { return '$' + Number(n).toLocaleString('zh-TW'); }
+
+  function render() {
+    document.getElementById('sStore').textContent = P.st || '';
+    document.getElementById('sSpec').textContent = P.s || '';
+    document.getElementById('sOrigin').textContent = (P.o || '-') + ' / ' + (P.y || '-');
+    document.getElementById('sQty').textContent = (P.q || '') + ' 條';
+    document.getElementById('sTotal').textContent = P.tp ? money(P.tp) : '請洽客服';
+    if (P.z === '1') {
+      var el = document.getElementById('sNoStock');
+      el.style.display = 'block';
+      el.textContent = '⚠️ 此門市目前無現貨\n請先填寫預約資訊，專人確認後為您安排';
+    }
+    var d = new Date(Date.now() + 8 * 3600 * 1000);
+    document.getElementById('date').min = d.toISOString().slice(0, 10);
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('form').style.display = 'block';
+  }
+
+  window.__prefill = function (p) {
+    if (!p) return;
+    var plate = document.getElementById('plate'), phone = document.getElementById('phone');
+    if (p.plate && !plate.value) plate.value = p.plate;
+    if (p.phone && !phone.value) phone.value = String(p.phone).replace(/^'/, '');
+  };
+
+  function loadPrefill(uid) {
+    var s = document.createElement('script');
+    s.src = WEB_APP_URL + '?action=prefill&cb=__prefill&uid=' + encodeURIComponent(uid);
+    s.onerror = function () {};
+    document.body.appendChild(s);
+  }
+
+  liff.init({ liffId: LIFF_ID })
+    .then(function () {
+      if (!liff.isLoggedIn()) { liff.login(); return null; }
+      return liff.getProfile();
+    })
+    .then(function (profile) {
+      if (!profile) return;
+      USER = profile.userId;
+      render();
+      loadPrefill(USER);
+    })
+    .catch(function (err) {
+      document.getElementById('loading').textContent = '初始化失敗：' + err;
+    });
+
+  document.getElementById('submit').addEventListener('click', function () {
+    var name = document.getElementById('name').value.trim();
+    var phone = document.getElementById('phone').value.trim();
+    var plate = document.getElementById('plate').value.trim();
+    var car = document.getElementById('car').value.trim();
+    var date = document.getElementById('date').value;
+    var slot = document.getElementById('slot').value;
+
+    document.getElementById('ePhone').style.display = 'none';
+    document.getElementById('eAll').style.display = 'none';
+
+    if (!/^09\d{8}$/.test(phone)) { document.getElementById('ePhone').style.display = 'block'; return; }
+    if (!name || !plate || !car || !date || !slot) { document.getElementById('eAll').style.display = 'block'; return; }
+
+    var btn = document.getElementById('submit');
+    btn.disabled = true; btn.textContent = '送出中…';
+
+    var payload = {
+      kind: 'booking', userId: USER,
+      k: P.k, spec: P.s, origin: P.o, year: P.y,
+      store: P.st, qty: P.q, z: P.z,
+      name: name, phone: phone, plate: plate, carModel: car,
+      date: date, time: slot
+    };
+
+    fetch(WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function () {
+      document.getElementById('form').style.display = 'none';
+      document.getElementById('done').style.display = 'block';
+      setTimeout(function () { if (liff.isInClient()) liff.closeWindow(); }, 2000);
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = '送出預約';
+      alert('送出失敗，請稍後再試');
+    });
+  });
+</script>
+</body>
+</html>
