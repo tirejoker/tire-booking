@@ -98,26 +98,43 @@
 
   <label class="req" for="date">希望安裝日期</label>
   <input id="date" type="date">
+  <div class="err" id="eDate">週日公休，請改選其他日期</div>
 
   <label class="req" for="slot">希望時段</label>
   <select id="slot">
     <option value="">請選擇</option>
-    <option value="上午 09:00-12:00">上午 09:00-12:00</option>
-    <option value="下午 12:00-17:00">下午 12:00-17:00</option>
-    <option value="傍晚 17:00-20:00">傍晚 17:00-20:00</option>
+    <optgroup label="上午">
+      <option value="09:00">09:00</option>
+      <option value="09:30">09:30</option>
+      <option value="10:00">10:00</option>
+      <option value="10:30">10:30</option>
+      <option value="11:00">11:00</option>
+    </optgroup>
+    <optgroup label="下午">
+      <option value="13:30">13:30</option>
+      <option value="14:00">14:00</option>
+      <option value="14:30">14:30</option>
+      <option value="15:00">15:00</option>
+      <option value="15:30">15:30</option>
+      <option value="16:00">16:00</option>
+      <option value="16:30">16:30</option>
+      <option value="17:00">17:00</option>
+      <option value="17:30">17:30</option>
+      <option value="18:00">18:00</option>
+    </optgroup>
   </select>
-  <div class="hint">實際時間由專人與您電話確認</div>
+  <div class="hint">本店週日公休。實際時間由專人與您電話確認</div>
 
   <div class="err" id="eAll">請確認必填欄位都已填寫</div>
 
   <button id="submit">送出預約</button>
-  <div class="foot">送出後專人將與您聯繫確認<br>確認訊息會發送至此 LINE 帳號</div>
+  <div class="foot">送出後專人將以電話與您聯繫確認</div>
 </div>
 
 <div id="done">
   <div class="mark">✓</div>
   <p>預約已送出</p>
-  <div class="foot">確認訊息已發送至您的 LINE<br>視窗將自動關閉</div>
+  <div class="foot">我們會盡快以電話與您確認<br>視窗將自動關閉</div>
 </div>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -186,6 +203,13 @@
       document.getElementById('loading').textContent = '初始化失敗：' + err;
     });
 
+  document.getElementById('date').addEventListener('change', function () {
+    var v = this.value;
+    var bad = v && new Date(v + 'T00:00:00').getDay() === 0;
+    document.getElementById('eDate').style.display = bad ? 'block' : 'none';
+    if (bad) this.value = '';
+  });
+
   document.getElementById('submit').addEventListener('click', function () {
     var name = document.getElementById('name').value.trim();
     var phone = document.getElementById('phone').value.trim();
@@ -196,8 +220,12 @@
 
     document.getElementById('ePhone').style.display = 'none';
     document.getElementById('eAll').style.display = 'none';
+    document.getElementById('eDate').style.display = 'none';
 
     if (!/^09\d{8}$/.test(phone)) { document.getElementById('ePhone').style.display = 'block'; return; }
+    if (date && new Date(date + 'T00:00:00').getDay() === 0) {
+      document.getElementById('eDate').style.display = 'block'; return;
+    }
     if (!name || !plate || !car || !date || !slot) { document.getElementById('eAll').style.display = 'block'; return; }
 
     var btn = document.getElementById('submit');
